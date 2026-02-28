@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nature's Cluster — Bird Photography</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    /* ─── RESET & BASE ─────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink:      #1a1a18;
+      --paper:    #f5f2ec;
+      --sage:     #7a9e7e;
+      --moss:     #3d5a40;
+      --stone:    #b8b5ae;
+      --cream:    #ede9df;
+      --gold:     #c8a96e;
+      --white:    #fafaf8;
+      --font-display: 'Cormorant Garamond', serif;
+      --font-body: 'DM Sans', sans-serif;
+      --ease: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--paper);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    /* ─── NAV ──────────────────────────────────────────────────── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.4rem 3rem;
+      background: transparent;
+      transition: background 0.4s var(--ease), backdrop-filter 0.4s;
+    }
+    nav.scrolled {
+      background: rgba(245, 242, 236, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(184,181,174,0.3);
+    }
+    .nav-logo {
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      font-weight: 400;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .nav-links { display: flex; gap: 2.4rem; list-style: none; }
+    .nav-links a {
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink);
+      text-decoration: none;
+      opacity: 0.65;
+      transition: opacity 0.2s;
+    }
+    .nav-links a:hover { opacity: 1; }
+
+    /* Admin link hidden by default */
+    .admin-nav-btn {
+      font-size: 0.78rem; font-weight: 500; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--gold); cursor: pointer;
+      background: none; border: none; font-family: var(--font-body);
+      opacity: 0.75; transition: opacity 0.2s;
+    }
+    .admin-nav-btn:hover { opacity: 1; }
+
+    /* Hamburger */
+    .hamburger {
+      display: none; flex-direction: column; gap: 5px; cursor: pointer;
+      background: none; border: none; padding: 4px;
+    }
+    .hamburger span {
+      display: block; width: 24px; height: 1.5px; background: var(--ink);
+      transition: transform 0.3s, opacity 0.3s;
+    }
+    .hamburger.open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+
+    .mobile-menu {
+      display: none; position: fixed; inset: 0; z-index: 99;
+      background: var(--paper); flex-direction: column; align-items: center;
+      justify-content: center; gap: 2.5rem;
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a {
+      font-family: var(--font-display); font-size: 2.4rem; font-weight: 300;
+      color: var(--ink); text-decoration: none; letter-spacing: 0.06em;
+    }
+
+    /* ─── HERO ─────────────────────────────────────────────────── */
+    #hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: flex-end;
+      padding: 0 2rem 8vh;
+      position: relative;
+      overflow: hidden;
+      background: var(--ink);
+    }
+
+    .hero-bg {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 60% 40%, rgba(61,90,64,0.45) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 80% at 20% 80%, rgba(122,158,126,0.2) 0%, transparent 60%),
+        linear-gradient(160deg, #0e1410 0%, #1a2a1c 40%, #0a0f0b 100%);
+    }
+
+    /* Decorative feather-like lines */
+    .hero-lines {
+      position: absolute; inset: 0; overflow: hidden;
+      pointer-events: none;
+    }
+    .hero-lines::before {
+      content: '';
+      position: absolute; top: -20%; right: -5%;
+      width: 55vw; height: 120vh;
+      background: repeating-linear-gradient(
+        -25deg,
+        transparent,
+        transparent 3px,
+        rgba(122,158,126,0.06) 3px,
+        rgba(122,158,126,0.06) 4px
+      );
+      transform-origin: top right;
+    }
+
+    .hero-eyebrow {
+      font-size: 0.72rem; font-weight: 500; letter-spacing: 0.25em;
+      text-transform: uppercase; color: var(--sage);
+      margin-bottom: 1.6rem;
+      opacity: 0; animation: fadeUp 1s var(--ease) 0.2s forwards;
+    }
+    .hero-headline {
+      font-family: var(--font-display); font-weight: 300;
+      font-size: clamp(3.8rem, 10vw, 9rem); line-height: 0.92;
+      color: var(--white); text-align: center; letter-spacing: -0.01em;
+      opacity: 0; animation: fadeUp 1.1s var(--ease) 0.4s forwards;
+    }
+    .hero-headline em { font-style: italic; color: var(--sage); }
+    .hero-tagline {
+      margin-top: 2rem; font-weight: 300; font-size: 1.05rem;
+      letter-spacing: 0.04em; color: rgba(250,250,248,0.55);
+      text-align: center; max-width: 480px;
+      opacity: 0; animation: fadeUp 1s var(--ease) 0.7s forwards;
+    }
+    .hero-cta {
+      margin-top: 3.2rem; display: flex; gap: 1.2rem; flex-wrap: wrap;
+      justify-content: center;
+      opacity: 0; animation: fadeUp 1s var(--ease) 0.9s forwards;
+    }
+    .btn {
+      display: inline-block; padding: 0.9rem 2.4rem;
+      font-family: var(--font-body); font-size: 0.78rem; font-weight: 500;
+      letter-spacing: 0.14em; text-transform: uppercase;
+      text-decoration: none; cursor: pointer; border: none;
+      transition: all 0.25s var(--ease);
+    }
+    .btn-primary {
+      background: var(--sage); color: var(--white);
+    }
+    .btn-primary:hover { background: var(--moss); transform: translateY(-2px); }
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid rgba(250,250,248,0.3);
+      color: var(--white);
+    }
+    .btn-ghost:hover {
+      border-color: var(--sage); color: var(--sage);
+      transform: translateY(-2px);
+    }
+
+    .hero-scroll {
+      position: absolute; bottom: 2.8rem; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 0.6rem;
+      opacity: 0; animation: fadeUp 1s var(--ease) 1.4s forwards;
+    }
+    .hero-scroll span {
+      font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase;
+      color: rgba(250,250,248,0.35);
+    }
+    .scroll-line {
+      width: 1px; height: 48px;
+      background: linear-gradient(to bottom, rgba(122,158,126,0.7), transparent);
+      animation: scrollPulse 2s ease-in-out infinite;
+    }
+
+    /* ─── SECTIONS ─────────────────────────────────────────────── */
+    section { padding: 8rem 2rem; }
+
+    .container { max-width: 1200px; margin: 0 auto; }
+    .container-narrow { max-width: 760px; margin: 0 auto; }
+
+    .section-label {
+      font-size: 0.68rem; font-weight: 500; letter-spacing: 0.28em;
+      text-transform: uppercase; color: var(--sage);
+      margin-bottom: 1.2rem;
+    }
+    .section-title {
+      font-family: var(--font-display); font-size: clamp(2.4rem, 5vw, 4rem);
+      font-weight: 300; line-height: 1.08; letter-spacing: -0.01em;
+    }
+    .section-title em { font-style: italic; color: var(--moss); }
+
+    /* ─── ABOUT ─────────────────────────────────────────────────── */
+    #about { background: var(--cream); }
+
+    .about-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6rem;
+      align-items: center; margin-top: 4rem;
+    }
+    .about-text p {
+      font-size: 1.05rem; line-height: 1.85; color: rgba(26,26,24,0.78);
+      margin-bottom: 1.4rem; font-weight: 300;
+    }
+    .about-text p:last-child { margin-bottom: 0; }
+
+    .about-visual {
+      position: relative;
+    }
+    .about-frame {
+      aspect-ratio: 3/4;
+      background: var(--moss);
+      overflow: hidden;
+      position: relative;
+    }
+    .about-frame-img {
+      width: 100%; height: 100%; object-fit: cover;
+      display: block;
+    }
+    .about-frame-placeholder {
+      width: 100%; height: 100%;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 1rem;
+      background: linear-gradient(135deg, var(--moss), #2a3d2c);
+    }
+    .about-frame-placeholder svg { opacity: 0.35; }
+    .about-frame-placeholder span {
+      font-family: var(--font-display); font-size: 1.1rem;
+      color: rgba(250,250,248,0.4); letter-spacing: 0.08em;
+    }
+    .about-accent {
+      position: absolute; bottom: -1.8rem; right: -1.8rem;
+      width: 60%; aspect-ratio: 1;
+      background: var(--gold); opacity: 0.12;
+      z-index: -1;
+    }
+    .about-stats {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;
+      margin-top: 3rem; padding-top: 2.4rem;
+      border-top: 1px solid rgba(184,181,174,0.4);
+    }
+    .stat-num {
+      font-family: var(--font-display); font-size: 3rem;
+      font-weight: 300; color: var(--moss); line-height: 1;
+    }
+    .stat-label {
+      font-size: 0.73rem; font-weight: 500; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--stone);
+      margin-top: 0.4rem;
+    }
+
+    /* ─── GALLERY / SHOP ────────────────────────────────────────── */
+    #gallery { background: var(--paper); }
+
+    .species-tabs {
+      display: flex; flex-wrap: wrap; gap: 0.6rem;
+      margin: 3rem 0 3.5rem;
+    }
+    .tab {
+      padding: 0.55rem 1.4rem;
+      font-size: 0.75rem; font-weight: 500; letter-spacing: 0.1em;
+      text-transform: uppercase; cursor: pointer;
+      background: transparent;
+      border: 1px solid rgba(184,181,174,0.5);
+      color: rgba(26,26,24,0.6);
+      font-family: var(--font-body);
+      transition: all 0.2s;
+    }
+    .tab:hover, .tab.active {
+      background: var(--moss); color: var(--white);
+      border-color: var(--moss);
+    }
+
+    /* Upload zone (admin only) */
+    .admin-upload-zone {
+      display: none;
+      border: 2px dashed rgba(122,158,126,0.4);
+      padding: 3rem 2rem; text-align: center;
+      background: rgba(122,158,126,0.04);
+      margin-bottom: 3rem; cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .admin-upload-zone:hover {
+      border-color: var(--sage); background: rgba(122,158,126,0.08);
+    }
+    .admin-upload-zone.dragover {
+      border-color: var(--moss); background: rgba(61,90,64,0.08);
+    }
+    .admin-upload-zone p {
+      font-size: 0.9rem; color: var(--stone); margin-top: 0.8rem;
+    }
+    .admin-upload-zone strong { color: var(--moss); }
+    body.admin-mode .admin-upload-zone { display: block; }
+    body.admin-mode .admin-ui { display: block !important; }
+
+    .species-section { display: none; }
+    .species-section.active { display: block; }
+
+    .species-header {
+      display: flex; justify-content: space-between; align-items: baseline;
+      margin-bottom: 2rem;
+    }
+    .species-name {
+      font-family: var(--font-display); font-size: 2rem;
+      font-weight: 300; font-style: italic;
+    }
+    .species-count {
+      font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--stone);
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.6rem;
+    }
+
+    /* Photo Card */
+    .photo-card {
+      position: relative; overflow: hidden; cursor: pointer;
+      background: var(--ink);
+    }
+    .photo-card:hover .card-overlay { opacity: 1; }
+    .photo-card:hover .card-img { transform: scale(1.04); }
+
+    .card-img {
+      width: 100%; aspect-ratio: 4/3; object-fit: cover;
+      display: block; transition: transform 0.5s var(--ease);
+    }
+    .card-placeholder {
+      width: 100%; aspect-ratio: 4/3;
+      background: linear-gradient(135deg, #1e2d1f, #0e1410);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .card-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(10,15,11,0.92) 0%, transparent 55%);
+      opacity: 0; transition: opacity 0.3s var(--ease);
+      display: flex; flex-direction: column;
+      justify-content: flex-end; padding: 1.4rem;
+    }
+    .card-title {
+      font-family: var(--font-display); font-size: 1.2rem;
+      font-weight: 300; font-style: italic; color: var(--white);
+    }
+    .card-price {
+      font-size: 0.8rem; font-weight: 500; color: var(--gold);
+      margin-top: 0.3rem; letter-spacing: 0.06em;
+    }
+    .card-buy {
+      margin-top: 0.9rem;
+      padding: 0.5rem 1.2rem;
+      font-size: 0.7rem; font-weight: 500; letter-spacing: 0.14em;
+      text-transform: uppercase; background: var(--sage); color: var(--white);
+      border: none; cursor: pointer; font-family: var(--font-body);
+      transition: background 0.2s; align-self: flex-start;
+    }
+    .card-buy:hover { background: var(--moss); }
+
+    /* Admin delete button */
+    .card-delete {
+      display: none;
+      position: absolute; top: 0.7rem; right: 0.7rem;
+      background: rgba(180,50,50,0.85); color: var(--white);
+      border: none; cursor: pointer; padding: 0.3rem 0.6rem;
+      font-size: 0.7rem; font-weight: 500; letter-spacing: 0.05em;
+      font-family: var(--font-body); z-index: 5;
+    }
+    body.admin-mode .card-delete { display: block; }
+
+    .empty-species {
+      grid-column: 1/-1; text-align: center;
+      padding: 5rem 2rem;
+      font-family: var(--font-display); font-size: 1.5rem;
+      font-weight: 300; font-style: italic; color: var(--stone);
+    }
+
+    /* ─── CONTACT / FOOTER ──────────────────────────────────────── */
+    #contact {
+      background: var(--ink); color: var(--white); text-align: center;
+      padding: 8rem 2rem;
+    }
+    #contact .section-label { color: var(--sage); }
+    #contact .section-title { color: var(--white); }
+    #contact .section-title em { color: var(--sage); }
+    #contact p {
+      margin-top: 1.8rem; font-size: 1rem; font-weight: 300;
+      color: rgba(250,250,248,0.55); max-width: 440px; margin-inline: auto;
+      line-height: 1.8;
+    }
+    .contact-email {
+      display: inline-block; margin-top: 2.4rem;
+      font-family: var(--font-display); font-size: 1.8rem;
+      font-weight: 300; font-style: italic;
+      color: var(--sage); text-decoration: none;
+      border-bottom: 1px solid rgba(122,158,126,0.35);
+      padding-bottom: 0.2rem;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .contact-email:hover { color: var(--gold); border-color: var(--gold); }
+    footer {
+      background: var(--ink); border-top: 1px solid rgba(255,255,255,0.06);
+      padding: 2rem; text-align: center;
+    }
+    footer p {
+      font-size: 0.72rem; color: rgba(250,250,248,0.3);
+      letter-spacing: 0.1em; text-transform: uppercase;
+    }
+
+    /* ─── LIGHTBOX ──────────────────────────────────────────────── */
+    .lightbox {
+      display: none; position: fixed; inset: 0; z-index: 200;
+      background: rgba(10,15,11,0.95); backdrop-filter: blur(8px);
+      align-items: center; justify-content: center;
+      padding: 2rem;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox-inner {
+      max-width: 900px; width: 100%; position: relative;
+    }
+    .lightbox-img { width: 100%; max-height: 75vh; object-fit: contain; display: block; }
+    .lightbox-info {
+      padding: 1.4rem 0;
+      display: flex; justify-content: space-between; align-items: flex-end;
+      flex-wrap: wrap; gap: 1rem;
+    }
+    .lightbox-title {
+      font-family: var(--font-display); font-size: 1.6rem; font-weight: 300;
+      font-style: italic; color: var(--white);
+    }
+    .lightbox-species {
+      font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--sage); margin-bottom: 0.3rem;
+    }
+    .lightbox-price {
+      font-family: var(--font-display); font-size: 1.4rem; color: var(--gold);
+    }
+    .lightbox-buy {
+      padding: 0.8rem 2rem; background: var(--sage); color: var(--white);
+      border: none; cursor: pointer; font-family: var(--font-body);
+      font-size: 0.78rem; font-weight: 500; letter-spacing: 0.14em;
+      text-transform: uppercase; transition: background 0.2s;
+    }
+    .lightbox-buy:hover { background: var(--moss); }
+    .lightbox-close {
+      position: absolute; top: -1rem; right: -1rem;
+      background: var(--stone); border: none; cursor: pointer;
+      width: 36px; height: 36px; color: var(--white); font-size: 1.1rem;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* ─── ADMIN LOGIN MODAL ─────────────────────────────────────── */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; z-index: 300;
+      background: rgba(10,15,11,0.85); backdrop-filter: blur(6px);
+      align-items: center; justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--cream); padding: 3rem; max-width: 400px; width: 100%;
+      margin: 1rem;
+    }
+    .modal h2 {
+      font-family: var(--font-display); font-size: 1.8rem; font-weight: 300;
+      margin-bottom: 0.6rem;
+    }
+    .modal p { font-size: 0.85rem; color: var(--stone); margin-bottom: 2rem; }
+    .modal input {
+      width: 100%; padding: 0.8rem 1rem; border: 1px solid rgba(184,181,174,0.6);
+      background: var(--white); font-family: var(--font-body); font-size: 0.9rem;
+      outline: none; margin-bottom: 1rem; color: var(--ink);
+      transition: border-color 0.2s;
+    }
+    .modal input:focus { border-color: var(--sage); }
+    .modal-actions { display: flex; gap: 0.8rem; }
+    .btn-small {
+      flex: 1; padding: 0.75rem; font-size: 0.75rem; font-weight: 500;
+      letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer;
+      font-family: var(--font-body);
+    }
+    .btn-confirm { background: var(--moss); color: var(--white); border: none; }
+    .btn-confirm:hover { background: var(--sage); }
+    .btn-cancel { background: transparent; border: 1px solid var(--stone); color: var(--ink); }
+    .btn-cancel:hover { border-color: var(--ink); }
+    .modal-error { font-size: 0.78rem; color: #c0392b; margin-top: -0.4rem; margin-bottom: 0.8rem; display: none; }
+
+    /* Upload panel (admin) */
+    .upload-panel { display: none; }
+    body.admin-mode .upload-panel { display: block; }
+    .upload-panel {
+      background: rgba(122,158,126,0.07);
+      border: 1px solid rgba(122,158,126,0.2);
+      padding: 2rem; margin-bottom: 3rem;
+    }
+    .upload-panel h3 {
+      font-family: var(--font-display); font-size: 1.3rem; font-weight: 300;
+      margin-bottom: 1.4rem;
+    }
+    .upload-form-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;
+    }
+    .form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+    .form-group label { font-size: 0.72rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--stone); }
+    .form-group input, .form-group select {
+      padding: 0.7rem 0.9rem; border: 1px solid rgba(184,181,174,0.6);
+      background: var(--white); font-family: var(--font-body); font-size: 0.9rem;
+      outline: none; color: var(--ink);
+    }
+    .form-group input:focus, .form-group select:focus { border-color: var(--sage); }
+    .form-group.full { grid-column: 1/-1; }
+    #fileInput { display: none; }
+    .file-label {
+      display: flex; align-items: center; gap: 0.8rem;
+      padding: 0.7rem 0.9rem; border: 1px dashed rgba(184,181,174,0.6);
+      cursor: pointer; background: var(--white); font-size: 0.85rem;
+      color: var(--stone); transition: border-color 0.2s;
+    }
+    .file-label:hover { border-color: var(--sage); color: var(--ink); }
+    .upload-submit {
+      margin-top: 1.2rem; padding: 0.8rem 2rem;
+      background: var(--moss); color: var(--white); border: none;
+      cursor: pointer; font-family: var(--font-body); font-size: 0.78rem;
+      font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase;
+      transition: background 0.2s;
+    }
+    .upload-submit:hover { background: var(--sage); }
+
+    /* Admin bar */
+    .admin-bar {
+      display: none; position: fixed; bottom: 0; left: 0; right: 0;
+      z-index: 150; background: var(--moss);
+      padding: 0.7rem 2rem;
+      align-items: center; justify-content: space-between;
+    }
+    body.admin-mode .admin-bar { display: flex; }
+    .admin-bar span { font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.7); }
+    .admin-bar button {
+      font-family: var(--font-body); font-size: 0.72rem; font-weight: 500;
+      letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer;
+      background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3);
+      color: var(--white); padding: 0.4rem 1rem; transition: background 0.2s;
+    }
+    .admin-bar button:hover { background: rgba(255,255,255,0.25); }
+
+    /* ─── ANIMATIONS ────────────────────────────────────────────── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes scrollPulse {
+      0%, 100% { opacity: 0.5; transform: scaleY(1); }
+      50% { opacity: 1; transform: scaleY(1.15); }
+    }
+
+    .reveal {
+      opacity: 0; transform: translateY(32px);
+      transition: opacity 0.8s var(--ease), transform 0.8s var(--ease);
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ─── RESPONSIVE ────────────────────────────────────────────── */
+    @media (max-width: 768px) {
+      nav { padding: 1.2rem 1.5rem; }
+      .nav-links { display: none; }
+      .hamburger { display: flex; }
+
+      section { padding: 5rem 1.2rem; }
+
+      .about-grid { grid-template-columns: 1fr; gap: 3rem; }
+      .about-visual { max-width: 320px; }
+
+      .upload-form-grid { grid-template-columns: 1fr; }
+
+      .gallery-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; }
+
+      .lightbox-info { flex-direction: column; }
+      .lightbox-close { top: 0.5rem; right: 0.5rem; }
+
+      .admin-bar { flex-direction: column; gap: 0.6rem; padding: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── NAV ── -->
+  <nav id="mainNav">
+    <a href="#hero" class="nav-logo">Nature's Cluster</a>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#gallery">Gallery</a></li>
+      <li><a href="#contact">Contact</a></li>
+      <li><button class="admin-nav-btn" onclick="openAdminModal()">Admin</button></li>
+    </ul>
+    <button class="hamburger" id="hamburger" onclick="toggleMobile()" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- Mobile menu -->
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#about" onclick="closeMobile()">About</a>
+    <a href="#gallery" onclick="closeMobile()">Gallery</a>
+    <a href="#contact" onclick="closeMobile()">Contact</a>
+  </div>
+
+  <!-- ── HERO ── -->
+  <section id="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-lines"></div>
+    <p class="hero-eyebrow">Fine Art Bird Photography</p>
+    <h1 class="hero-headline">Where Wings<br><em>Meet Light</em></h1>
+    <p class="hero-tagline">Capturing the quiet power and fleeting grace of birds in their natural world.</p>
+    <div class="hero-cta">
+      <a href="#gallery" class="btn btn-primary">Explore the Collection</a>
+      <a href="#about" class="btn btn-ghost">About the Artist</a>
+    </div>
+    <div class="hero-scroll">
+      <div class="scroll-line"></div>
+      <span>Scroll</span>
+    </div>
+  </section>
+
+  <!-- ── ABOUT ── -->
+  <section id="about">
+    <div class="container">
+      <p class="section-label reveal">The Photographer</p>
+      <h2 class="section-title reveal">Patience is the<br>lens I <em>see through</em></h2>
+      <div class="about-grid">
+        <div class="about-text reveal">
+          <p>I'm Nature's Cluster — a field photographer obsessed with the moment a bird becomes perfectly still, or perfectly alive. I spend months tracking migration corridors, breeding grounds, and hidden wetlands to find those fleeting fractions of a second.</p>
+          <p>Every image in this collection is a print-ready, high-resolution capture taken in the wild — never staged, never altered beyond basic tonal correction. The bird you see is the bird that was there.</p>
+          <p>Each photograph is available as a limited fine art print, ethically produced on archival paper. When you hang one of these images, you're bringing a real moment from the natural world into your home.</p>
+          <div class="about-stats">
+            <div>
+              <div class="stat-num">12+</div>
+              <div class="stat-label">Years in the field</div>
+            </div>
+            <div>
+              <div class="stat-num">80+</div>
+              <div class="stat-label">Species documented</div>
+            </div>
+            <div>
+              <div class="stat-num">30+</div>
+              <div class="stat-label">Countries visited</div>
+            </div>
+            <div>
+              <div class="stat-num">500+</div>
+              <div class="stat-label">Prints sold</div>
+            </div>
+          </div>
+        </div>
+        <div class="about-visual reveal">
+          <div class="about-frame">
+            <div class="about-frame-placeholder">
+              <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="rgba(250,250,248,0.6)" stroke-width="1" stroke-linecap="round">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/>
+                <path d="M8 14s1.5 2 4 2 4-2 4-2"/>
+                <line x1="9" y1="9" x2="9.01" y2="9"/>
+                <line x1="15" y1="9" x2="15.01" y2="9"/>
+              </svg>
+              <span>Add your photo</span>
+            </div>
+          </div>
+          <div class="about-accent"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── GALLERY / SHOP ── -->
+  <section id="gallery">
+    <div class="container">
+      <p class="section-label reveal">The Collection</p>
+      <h2 class="section-title reveal">Browse by <em>Species</em></h2>
+
+      <!-- Species filter tabs -->
+      <div class="species-tabs" id="speciesTabs"></div>
+
+      <!-- Admin upload panel -->
+      <div class="upload-panel" id="uploadPanel">
+        <h3>Upload New Photograph</h3>
+        <div class="upload-form-grid">
+          <div class="form-group">
+            <label>Photo Title</label>
+            <input type="text" id="photoTitle" placeholder="e.g. Morning Sentinel" />
+          </div>
+          <div class="form-group">
+            <label>Species</label>
+            <select id="photoSpecies" onchange="handleSpeciesSelect(this)">
+              <option value="">— Select species —</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Price (USD)</label>
+            <input type="number" id="photoPrice" placeholder="e.g. 120" min="1" />
+          </div>
+          <div class="form-group">
+            <label>Image File</label>
+            <label class="file-label" for="fileInput">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <span id="fileLabel">Choose image file...</span>
+            </label>
+            <input type="file" id="fileInput" accept="image/*" onchange="handleFileSelect(this)" />
+          </div>
+        </div>
+        <button class="upload-submit" onclick="uploadPhoto()">Add to Gallery</button>
+        <p id="uploadMsg" style="margin-top:0.8rem;font-size:0.82rem;color:var(--sage);display:none;"></p>
+      </div>
+
+      <!-- Per-species sections -->
+      <div id="speciesSections"></div>
+    </div>
+  </section>
+
+  <!-- ── CONTACT ── -->
+  <section id="contact">
+    <div class="container-narrow">
+      <p class="section-label">Get in Touch</p>
+      <h2 class="section-title">Let's talk about<br>the <em>perfect print</em></h2>
+      <p>Custom sizes, framing advice, bulk orders for galleries and interior designers — I'm happy to discuss whatever you have in mind.</p>
+      <a href="mailto:hello@naturescluster.com" class="contact-email">hello@naturescluster.com</a>
+    </div>
+  </section>
+
+  <footer>
+    <p>&copy; <span id="year"></span> Nature's Cluster &mdash; All photographs are original works. All rights reserved.</p>
+  </footer>
+
+  <!-- ── LIGHTBOX ── -->
+  <div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+    <div class="lightbox-inner">
+      <button class="lightbox-close" onclick="closeLightboxBtn()">✕</button>
+      <img class="lightbox-img" id="lightboxImg" src="" alt="" />
+      <div class="lightbox-info">
+        <div>
+          <div class="lightbox-species" id="lightboxSpecies"></div>
+          <div class="lightbox-title" id="lightboxTitle"></div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:0.8rem;">
+          <div class="lightbox-price" id="lightboxPrice"></div>
+          <button class="lightbox-buy" id="lightboxBuy">Purchase Print</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── ADMIN LOGIN MODAL ── -->
+  <div class="modal-overlay" id="adminModal">
+    <div class="modal">
+      <h2>Admin Access</h2>
+      <p>Enter your password to manage the gallery.</p>
+      <input type="password" id="adminPassword" placeholder="Password" onkeydown="if(event.key==='Enter')loginAdmin()" />
+      <p class="modal-error" id="loginError">Incorrect password. Try again.</p>
+      <div class="modal-actions">
+        <button class="btn-small btn-confirm" onclick="loginAdmin()">Login</button>
+        <button class="btn-small btn-cancel" onclick="closeAdminModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── ADMIN BAR ── -->
+  <div class="admin-bar">
+    <span>🌿 Admin Mode Active</span>
+    <button onclick="openAddSpeciesPrompt()">+ Add Species</button>
+    <button onclick="logoutAdmin()">Log Out</button>
+  </div>
+
+  <!-- ── SCRIPT ── -->
+  <script>
+    /* ───── CONFIG ─────────────────────────────────────────────── */
+    // CHANGE THIS PASSWORD before deploying!
+    const ADMIN_PASSWORD = 'naturescluster2024';
+
+    // Default species list
+    const DEFAULT_SPECIES = [
+      'Kingfisher', 'Peregrine Falcon', 'Great Hornbill',
+      'Painted Stork', 'Indian Peacock', 'Barn Owl',
+      'Flamingo', 'Puffin', 'Bald Eagle', 'Other'
+    ];
+
+    /* ───── STATE ───────────────────────────────────────────────── */
+    let currentSpecies = 'all';
+    let selectedFile = null;
+    let selectedFileData = null; // base64
+
+    function getData() {
+      const raw = localStorage.getItem('nc_photos');
+      return raw ? JSON.parse(raw) : [];
+    }
+    function saveData(photos) {
+      localStorage.setItem('nc_photos', JSON.stringify(photos));
+    }
+    function getSpeciesList() {
+      const raw = localStorage.getItem('nc_species');
+      return raw ? JSON.parse(raw) : [...DEFAULT_SPECIES];
+    }
+    function saveSpeciesList(list) {
+      localStorage.setItem('nc_species', JSON.stringify(list));
+    }
+
+    /* ───── NAV ─────────────────────────────────────────────────── */
+    window.addEventListener('scroll', () => {
+      document.getElementById('mainNav').classList.toggle('scrolled', window.scrollY > 40);
+    });
+
+    function toggleMobile() {
+      const h = document.getElementById('hamburger');
+      const m = document.getElementById('mobileMenu');
+      h.classList.toggle('open');
+      m.classList.toggle('open');
+    }
+    function closeMobile() {
+      document.getElementById('hamburger').classList.remove('open');
+      document.getElementById('mobileMenu').classList.remove('open');
+    }
+
+    /* ───── REVEAL ON SCROLL ────────────────────────────────────── */
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    /* ───── ADMIN AUTH ──────────────────────────────────────────── */
+    function openAdminModal() {
+      document.getElementById('adminModal').classList.add('open');
+      document.getElementById('adminPassword').value = '';
+      document.getElementById('loginError').style.display = 'none';
+      setTimeout(() => document.getElementById('adminPassword').focus(), 100);
+    }
+    function closeAdminModal() {
+      document.getElementById('adminModal').classList.remove('open');
+    }
+    function loginAdmin() {
+      const pw = document.getElementById('adminPassword').value;
+      if (pw === ADMIN_PASSWORD) {
+        document.body.classList.add('admin-mode');
+        sessionStorage.setItem('nc_admin', '1');
+        closeAdminModal();
+      } else {
+        document.getElementById('loginError').style.display = 'block';
+      }
+    }
+    function logoutAdmin() {
+      document.body.classList.remove('admin-mode');
+      sessionStorage.removeItem('nc_admin');
+    }
+    // Persist admin across page refresh in same tab
+    if (sessionStorage.getItem('nc_admin')) document.body.classList.add('admin-mode');
+
+    /* ───── RENDER GALLERY ──────────────────────────────────────── */
+    function buildGallery() {
+      const speciesList = getSpeciesList();
+      const photos = getData();
+
+      // Build tabs
+      const tabsEl = document.getElementById('speciesTabs');
+      tabsEl.innerHTML = '';
+      const allTab = btn('All', 'all');
+      tabsEl.appendChild(allTab);
+      speciesList.forEach(s => tabsEl.appendChild(btn(s, s)));
+
+      // Build species sections
+      const sectionsEl = document.getElementById('speciesSections');
+      sectionsEl.innerHTML = '';
+
+      // All section
+      const allSection = buildSection('all', 'All Photographs', photos);
+      sectionsEl.appendChild(allSection);
+
+      // Per-species sections
+      speciesList.forEach(s => {
+        const filtered = photos.filter(p => p.species === s);
+        sectionsEl.appendChild(buildSection(s, s, filtered));
+      });
+
+      // Populate species select
+      const sel = document.getElementById('photoSpecies');
+      sel.innerHTML = '<option value="">— Select species —</option>';
+      speciesList.forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s; opt.textContent = s;
+        sel.appendChild(opt);
+      });
+
+      // Activate current tab
+      activateTab(currentSpecies);
+    }
+
+    function btn(label, value) {
+      const b = document.createElement('button');
+      b.className = 'tab' + (value === currentSpecies ? ' active' : '');
+      b.textContent = label;
+      b.onclick = () => activateTab(value);
+      return b;
+    }
+
+    function activateTab(value) {
+      currentSpecies = value;
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab').forEach(t => {
+        if ((t.textContent === 'All' && value === 'all') || t.textContent === value)
+          t.classList.add('active');
+      });
+      document.querySelectorAll('.species-section').forEach(s => s.classList.remove('active'));
+      const target = document.getElementById('sec-' + slugify(value));
+      if (target) target.classList.add('active');
+    }
+
+    function buildSection(id, name, photos) {
+      const sec = document.createElement('div');
+      sec.className = 'species-section';
+      sec.id = 'sec-' + slugify(id);
+
+      const header = document.createElement('div');
+      header.className = 'species-header';
+      header.innerHTML = `<div class="species-name">${name === 'all' ? 'All Photographs' : name}</div>
+        <div class="species-count">${photos.length} image${photos.length !== 1 ? 's' : ''}</div>`;
+      sec.appendChild(header);
+
+      const grid = document.createElement('div');
+      grid.className = 'gallery-grid';
+
+      if (photos.length === 0) {
+        grid.innerHTML = `<div class="empty-species">No images yet — check back soon.</div>`;
+      } else {
+        photos.forEach(p => grid.appendChild(buildCard(p)));
+      }
+      sec.appendChild(grid);
+      return sec;
+    }
+
+    function buildCard(p) {
+      const card = document.createElement('div');
+      card.className = 'photo-card';
+      card.innerHTML = `
+        <img class="card-img" src="${p.src}" alt="${p.title}" loading="lazy" />
+        <div class="card-overlay">
+          <div class="card-title">${p.title}</div>
+          <div class="card-price">$${p.price} USD</div>
+          <button class="card-buy" onclick="handleBuy(event,'${p.id}')">Purchase Print</button>
+        </div>
+        <button class="card-delete" onclick="deletePhoto(event,'${p.id}')">✕ Remove</button>
+      `;
+      card.addEventListener('click', (e) => {
+        if (!e.target.classList.contains('card-buy') && !e.target.classList.contains('card-delete'))
+          openLightbox(p);
+      });
+      return card;
+    }
+
+    function slugify(str) {
+      return str.toLowerCase().replace(/[^a-z0-9]/g, '-');
+    }
+
+    /* ───── LIGHTBOX ────────────────────────────────────────────── */
+    function openLightbox(p) {
+      document.getElementById('lightboxImg').src = p.src;
+      document.getElementById('lightboxTitle').textContent = p.title;
+      document.getElementById('lightboxSpecies').textContent = p.species;
+      document.getElementById('lightboxPrice').textContent = `$${p.price} USD`;
+      document.getElementById('lightboxBuy').onclick = () => handleBuyById(p.id);
+      document.getElementById('lightbox').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeLightbox(e) {
+      if (e.target === document.getElementById('lightbox')) closeLightboxBtn();
+    }
+    function closeLightboxBtn() {
+      document.getElementById('lightbox').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeLightboxBtn();
+    });
+
+    /* ───── BUY ─────────────────────────────────────────────────── */
+    function handleBuy(event, id) {
+      event.stopPropagation();
+      handleBuyById(id);
+    }
+    function handleBuyById(id) {
+      const photos = getData();
+      const p = photos.find(ph => ph.id === id);
+      if (!p) return;
+      const subject = encodeURIComponent(`Purchase Inquiry: "${p.title}"`);
+      const body = encodeURIComponent(`Hi,\n\nI'm interested in purchasing the print "${p.title}" (${p.species}) listed at $${p.price} USD.\n\nPlease let me know the next steps.\n\nThank you!`);
+      window.open(`mailto:hello@naturescluster.com?subject=${subject}&body=${body}`);
+    }
+
+    /* ───── UPLOAD ──────────────────────────────────────────────── */
+    function handleFileSelect(input) {
+      selectedFile = input.files[0];
+      if (!selectedFile) return;
+      document.getElementById('fileLabel').textContent = selectedFile.name;
+      const reader = new FileReader();
+      reader.onload = e => { selectedFileData = e.target.result; };
+      reader.readAsDataURL(selectedFile);
+    }
+
+    function handleSpeciesSelect(sel) { /* just track value via sel.value */ }
+
+    function uploadPhoto() {
+      const title = document.getElementById('photoTitle').value.trim();
+      const species = document.getElementById('photoSpecies').value;
+      const price = parseFloat(document.getElementById('photoPrice').value);
+      const msg = document.getElementById('uploadMsg');
+
+      if (!title || !species || !price || !selectedFileData) {
+        showMsg(msg, '⚠ Please fill in all fields and select an image.', '#c0392b');
+        return;
+      }
+
+      const photos = getData();
+      photos.push({
+        id: Date.now().toString(),
+        title, species, price,
+        src: selectedFileData,
+        date: new Date().toISOString()
+      });
+      saveData(photos);
+
+      // reset form
+      document.getElementById('photoTitle').value = '';
+      document.getElementById('photoSpecies').value = '';
+      document.getElementById('photoPrice').value = '';
+      document.getElementById('fileInput').value = '';
+      document.getElementById('fileLabel').textContent = 'Choose image file...';
+      selectedFile = null; selectedFileData = null;
+
+      showMsg(msg, `✓ "${title}" added to ${species}.`, 'var(--sage)');
+      buildGallery();
+    }
+
+    function showMsg(el, text, color) {
+      el.textContent = text; el.style.color = color; el.style.display = 'block';
+      setTimeout(() => el.style.display = 'none', 4000);
+    }
+
+    /* ───── DELETE ──────────────────────────────────────────────── */
+    function deletePhoto(event, id) {
+      event.stopPropagation();
+      if (!confirm('Remove this photograph from the gallery?')) return;
+      const photos = getData().filter(p => p.id !== id);
+      saveData(photos);
+      buildGallery();
+    }
+
+    /* ───── ADD SPECIES ─────────────────────────────────────────── */
+    function openAddSpeciesPrompt() {
+      const name = prompt('Enter new bird species name:');
+      if (!name || !name.trim()) return;
+      const list = getSpeciesList();
+      const clean = name.trim();
+      if (list.includes(clean)) { alert('Species already exists.'); return; }
+      list.push(clean);
+      saveSpeciesList(list);
+      buildGallery();
+    }
+
+    /* ───── FOOTER YEAR ─────────────────────────────────────────── */
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    /* ───── INIT ────────────────────────────────────────────────── */
+    buildGallery();
+  </script>
+</body>
+</html>
